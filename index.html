@@ -11143,8 +11143,8 @@
             title: 'Vart ska vi åka i helgen? (Resmålsslumparen)',
             desc: 'Snurra fram helgens perfekta campingmål utifrån din position, körtid och live-väder.',
             badge: '100 % Gratis',
-            url: 'https://helgtips.crazycamper.org',
-            host: 'helgtips.crazycamper.org',
+            url: 'https://slumpa.crazycamper.org',
+            host: 'slumpa.crazycamper.org',
           },
           {
             icon: '🧠',
@@ -11170,11 +11170,19 @@
             url: 'https://packnsurvive.crazycamper.org',
             host: 'packnsurvive.crazycamper.org',
           },
+          {
+            icon: '⚖️',
+            title: 'Lastvikts- & Totalviktskollen',
+            desc: 'Räkna ut exakt lastvikt i husbil, plåtis och husvagn så att du slipper överlast och böter på resan.',
+            badge: '100 % Gratis verktyg',
+            url: 'https://lastvikt.crazycamper.org',
+            host: 'lastvikt.crazycamper.org',
+          },
         ];
 
         function renderUniverseModal() {
           if (!universeGridEl) return;
-          const currentHost = (window.location.hostname || '').toLowerCase();
+          const currentHost = (window.location.hostname || '').toLowerCase().replace(/^www\./, '');
           const hasExactHostMatch = CRAZY_CAMPER_UNIVERSE_APPS.some(
             (app) => app.host === currentHost
           );
