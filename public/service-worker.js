@@ -1,4 +1,4 @@
-const CACHE_NAME = 'packa-overlev-offline-v4';
+const CACHE_NAME = 'packa-overlev-offline-v5';
 const REQUIRED_ASSETS = ['./', './index.html', './manifest.json'];
 const OPTIONAL_ASSETS = [
   './icon.svg',
@@ -48,7 +48,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigations so online updates and ?unlock=PACKAPRO2026 / ?bana=...
+  // Never serve Vite dev/preview modules from cache (prevents HTML/JS mismatch after updates)
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/src/') ||
+      url.pathname.startsWith('/@') ||
+      url.pathname.startsWith('/node_modules/') ||
+      url.search.includes('html-proxy'))
+  ) {
+    return;
+  }
+
+  // Network-first for HTML navigations so online updates and ?lang= / ?unlock= / ?bana=
   // work immediately, with instant fallback to cached index.html in airplane mode
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -67,8 +78,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background refresh for same-origin assets & Google Fonts
   const isSameOrigin = url.origin === self.location.origin;
+
+  // Network-first for JS/CSS assets so app code updates always stay in sync with HTML
+  if (
+    isSameOrigin &&
+    (request.destination === 'script' ||
+      request.destination === 'style' ||
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('.css'))
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for static images, icons & Google Fonts
   const isGoogleFonts =
     url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 

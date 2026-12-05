@@ -1,8 +1,0 @@
-
-[build]
-  command = "bun run build"
-  publish = "dist"
-
-[build.environment]
-  BUN_VERSION = "latest"
-  SECRETS_SCAN_SMART_DETECTION_ENABLED = "false"

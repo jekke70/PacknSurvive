@@ -163,7 +163,7 @@ export async function createProPurchase(input: {
   const source: PurchaseSource = VALID_SOURCES.includes(input.source) ? input.source : 'manual';
   const status: PurchaseStatus = input.status && VALID_STATUSES.includes(input.status) ? input.status : 'active';
   const amountSek = Math.max(0, Math.min(9999, Number(input.amountSek) || 0));
-  const bonusCode = String(input.bonusCode ?? 'PACKAPRO1MAN').trim().slice(0, 40);
+  const bonusCode = String(input.bonusCode ?? '').trim().slice(0, 40);
   const note = String(input.note || '').trim().slice(0, 400);
 
   if (!customerName) {
